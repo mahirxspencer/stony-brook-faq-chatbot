@@ -15,6 +15,7 @@ import re
 import threading
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -81,6 +82,10 @@ MAX_THRESHOLD = 0.99
 RELATED_SCORE_RATIO = 0.6
 MIN_RELATED_SCORE = 0.25
 _SCORE_EPSILON = 1e-6
+
+# Answers are verbatim scraped text, so a stale knowledge base is a wrong one.
+# Past this age the UI says so rather than looking identical to a fresh one.
+STALE_AFTER_DAYS = 180
 
 PROJECT_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA_PATH = PROJECT_DIR / "stony_brook_faqs.json"
@@ -242,6 +247,21 @@ class FaqDataset:
         if self.skipped:
             summary += f" ({self.skipped} of {self.total} entries skipped)"
         return summary
+
+
+def describe_freshness(
+    modified: datetime, *, now: datetime | None = None
+) -> tuple[str, bool]:
+    """How old the knowledge base is, and whether that age is a problem."""
+    current = now or datetime.now()
+    days = (current.date() - modified.date()).days
+    if days <= 0:
+        age = "today"
+    elif days == 1:
+        age = "yesterday"
+    else:
+        age = f"{days} days ago"
+    return f"Corpus refreshed {modified:%Y-%m-%d} ({age})", days >= STALE_AFTER_DAYS
 
 
 def default_data_path() -> Path:

@@ -95,3 +95,39 @@ def test_eval_set_has_unique_questions(eval_set) -> None:
 def test_eval_set_covers_in_and_out_of_scope(eval_set) -> None:
     assert len(eval_set["in_scope"]) >= 20
     assert len(eval_set["out_of_scope"]) >= 5
+
+
+# ------------------------------------------------------------------- freshness
+
+
+def test_freshness_reads_today_for_a_same_day_corpus() -> None:
+    from datetime import datetime
+
+    text, stale = faq_core.describe_freshness(
+        datetime(2026, 12, 4, 9, 0), now=datetime(2026, 12, 4, 18, 30)
+    )
+
+    assert text == "Corpus refreshed 2026-12-04 (today)"
+    assert stale is False
+
+
+def test_freshness_counts_days_and_flags_staleness() -> None:
+    from datetime import datetime
+
+    recent, not_stale = faq_core.describe_freshness(
+        datetime(2026, 12, 1), now=datetime(2026, 12, 4)
+    )
+    old, stale = faq_core.describe_freshness(datetime(2026, 1, 1), now=datetime(2026, 12, 4))
+
+    assert recent == "Corpus refreshed 2026-12-01 (3 days ago)"
+    assert not_stale is False
+    assert stale is True
+    assert "2026-01-01" in old
+
+
+def test_freshness_says_yesterday() -> None:
+    from datetime import datetime
+
+    text, _ = faq_core.describe_freshness(datetime(2026, 12, 3), now=datetime(2026, 12, 4, 1, 0))
+
+    assert text == "Corpus refreshed 2026-12-03 (yesterday)"

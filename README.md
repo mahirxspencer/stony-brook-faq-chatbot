@@ -39,7 +39,11 @@ streamlit run app.py
 ```
 
 Sidebar controls: minimum confidence, related questions, **Reload FAQ data**
-(clears the cache after you edit the JSON), and **Start a new chat**.
+(clears the cache after you edit the JSON), and **Start a new chat**. The sidebar
+also reports when the corpus was last refreshed and says so plainly once it is
+older than `STALE_AFTER_DAYS` (180), because answers are verbatim scraped text
+and a stale knowledge base is a wrong one that otherwise looks identical to a
+fresh one.
 
 On the narrow markdown escaping in the UI: scraped answers are untrusted text,
 so they are rendered escaped. That deliberately prevents injected links,

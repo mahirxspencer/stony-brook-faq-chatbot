@@ -8,6 +8,8 @@ thing to "clicking through the app" that stays hermetic in CI.
 from __future__ import annotations
 
 import json
+import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -251,3 +253,27 @@ def test_new_chat_button_resets_history(make_app) -> None:
     new_chat.click().run()
 
     assert len(app.session_state["messages"]) == 1
+
+
+# --------------------------------------------------------------- corpus freshness
+
+
+def test_sidebar_reports_corpus_freshness(make_app) -> None:
+    app = make_app()
+
+    captions = " ".join(caption.value for caption in app.caption)
+
+    assert "Corpus refreshed" in captions
+
+
+def test_an_old_corpus_is_flagged_as_stale(make_app, tmp_path: Path) -> None:
+    data = tmp_path / "old.json"
+    data.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    ancient = time.time() - 400 * 86_400
+    os.utime(data, (ancient, ancient))
+
+    app = make_app(data_path=data)
+    captions = " ".join(caption.value for caption in app.caption)
+
+    assert "Corpus refreshed" in captions
+    assert "re-run `ingest.py` to refresh" in captions

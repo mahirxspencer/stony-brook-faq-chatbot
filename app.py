@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -190,6 +191,10 @@ except (faq_core.FAQError, OSError) as error:
 with st.sidebar:
     st.divider()
     st.caption(f"Knowledge base: {dataset.summary()}")
+    freshness, stale = faq_core.describe_freshness(
+        datetime.fromtimestamp(data_path.stat().st_mtime)
+    )
+    st.caption(f"{freshness} — re-run `ingest.py` to refresh." if stale else freshness)
     if dataset.skipped:
         st.caption(
             "Some entries had no question or no answer and were skipped. "
