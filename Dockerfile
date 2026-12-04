@@ -11,7 +11,7 @@ WORKDIR /app
 
 # Dependencies first, so editing code does not invalidate this layer.
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install -r requirements.txt
 
 # Bake both models into the image. Without this the first question pays a
 # ~180 MB download (MiniLM + the cross-encoder) and can time out on a cold

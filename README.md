@@ -220,16 +220,18 @@ Docker Spaces now require a **PRO plan** for personal accounts, so this is the
 paid option:
 
 1. Create a Space → SDK **Docker** (huggingface.co/new-space).
-2. `git remote add space https://huggingface.co/spaces/<user>/<space>` then
+2. **Before pushing anything:** a Space is configured by the YAML block at the
+   top of **its own** `README.md` (`sdk: docker`, `app_port: 7860`), and this
+   repository's README replaces it. Copy that block to the top of `README.md`
+   here (GitHub renders it as a small metadata table) and commit it, otherwise
+   the Space silently stops being a Docker Space and serves nothing.
+3. `git remote add space https://huggingface.co/spaces/<user>/<space>` then
    `git push space main`.
-3. Gotcha: a Space is initialised from **its own `README.md`** YAML block
-   (`sdk: docker`, `app_port: 7860`). Pushing this repo's README overwrites it
-   and the Space silently stops being a Docker Space — copy that YAML block to
-   the top of `README.md` before pushing, or push everything except README.md.
 4. The Space builds `Dockerfile`, serves on 7860 and health-checks
    `/_stcore/health`.
 
-**Anywhere else:** `docker build -t faq-bot . && docker run -p 7860:7860 faq-bot`
+**Anywhere with Docker:** `docker build -t faq-bot . && docker run -p 7860:7860 faq-bot`
+(unbuilt on this machine, so the first build is the first test).
 
 Environment: `FAQ_DATA_PATH` and `FAQ_CACHE_DIR` override the corpus and the
 embedding cache (the tests use them to stay off real paths), and
