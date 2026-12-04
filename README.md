@@ -221,9 +221,9 @@ own.
    it does hit the memory ceiling, add `FAQ_RERANK = "off"` to the app's
    secrets and it runs embedding-only with one model.
 
-**Hugging Face Spaces (Docker SDK)** — 16 GB of RAM instead of 2.7 GB, but
-Docker Spaces now require a **PRO plan** for personal accounts, so this is the
-paid option:
+**Hugging Face Spaces (Docker SDK) — untested; the image below has never been
+built.** It offers 16 GB of RAM instead of 2.7 GB, but Docker Spaces now require
+a **PRO plan** for personal accounts, so this is the paid option:
 
 1. Create a Space → SDK **Docker** (huggingface.co/new-space).
 2. **Before pushing anything:** a Space is configured by the YAML block at the
