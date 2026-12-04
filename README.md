@@ -236,8 +236,8 @@ paid option:
 4. The Space builds `Dockerfile`, serves on 7860 and health-checks
    `/_stcore/health`.
 
-**Anywhere with Docker:** `docker build -t faq-bot . && docker run -p 7860:7860 faq-bot`
-(unbuilt on this machine, so the first build is the first test).
+**Anywhere with Docker — untested:** `docker build -t faq-bot . && docker run -p 7860:7860 faq-bot`.
+The first build is also its first test.
 
 Environment: `FAQ_DATA_PATH` and `FAQ_CACHE_DIR` override the corpus and the
 embedding cache (the tests use them to stay off real paths), and
