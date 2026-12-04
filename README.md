@@ -5,6 +5,12 @@ answer: it embeds every FAQ question, matches the user's question by cosine
 similarity, and either returns the stored answer with its sources or refuses
 when nothing is close enough.
 
+**Live:** <https://stony-brook-faq-chatbot-3m8xqfgzuof4txdvf4sxwb.streamlit.app/>
+on Streamlit Community Cloud's free tier. Checked on that origin: the 741 FAQs
+and the cross-encoder load, "How much does it cost to apply?" returns the
+$100/$25 fee with its SPD program label, and "How do I appeal a grade?"
+abstains without a Sources block.
+
 ## How it works
 
 ```
@@ -202,7 +208,7 @@ been built on this machine** (Docker is not installed here), so it is reviewed
 by hand rather than verified, though every command in it has been run on its
 own.
 
-**Streamlit Community Cloud — the free path:**
+**Streamlit Community Cloud — the free path, and the one this project runs on:**
 
 1. Push this repository to a public GitHub repository.
 2. share.streamlit.io → New app → this repo, branch `main`, main file `app.py`.
