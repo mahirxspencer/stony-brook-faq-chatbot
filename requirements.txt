@@ -10,6 +10,10 @@
 # build that drags several GB of CUDA libraries into a CPU-only app. The +cpu
 # wheels live on PyTorch's own index; every other package still comes from PyPI.
 --extra-index-url https://download.pytorch.org/whl/cpu
+# torch is pinned so the CPU wheel above is a guarantee rather than an accident
+# of version ordering: the day PyPI ships a torch newer than the CPU index has,
+# an unpinned range would resolve back to the CUDA build.
+torch==2.15.0
 
 # Pinned exactly: Streamlit Community Cloud reinstalls this file on every reboot,
 # so a range would let the framework change under a running deployment.
