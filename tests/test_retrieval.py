@@ -203,10 +203,10 @@ def test_alternatives_can_be_switched_off(indexed, fake_model) -> None:
     assert answer.confident
 
 
-def test_related_floor_tracks_threshold_but_never_collapses() -> None:
+def test_related_floor_matches_the_answer_bar_but_never_collapses() -> None:
     assert faq_core.related_floor(0.0) == faq_core.MIN_RELATED_SCORE
-    assert faq_core.related_floor(0.5) == pytest.approx(0.3)
-    assert faq_core.related_floor(1.0) == pytest.approx(faq_core.MAX_THRESHOLD * faq_core.RELATED_SCORE_RATIO)
+    assert faq_core.related_floor(0.5) == pytest.approx(0.5)
+    assert faq_core.related_floor(1.0) == pytest.approx(faq_core.MAX_THRESHOLD)
 
 
 # ------------------------------------------------------------------ program labels

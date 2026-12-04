@@ -160,12 +160,16 @@ def test_threshold_slider_forces_abstention(make_app) -> None:
 
 
 def test_related_questions_toggle(make_app) -> None:
-    app = make_app()
+    """Unticking is display only, so re-ticking can restore what is stored."""
+    app = make_app([SAMPLE_FAQS[0], RELATED_FAQ])
     app.checkbox[0].set_value(False)
     app.run()
 
     app = ask(app, ON_TOPIC)
-    assert app.session_state["messages"][2]["alternatives"] == []
+
+    assert not app.exception
+    assert app.session_state["messages"][2]["alternatives"]
+    assert len(app.expander) == 0
 
 
 def test_related_questions_toggle_hides_answers_already_shown(make_app) -> None:

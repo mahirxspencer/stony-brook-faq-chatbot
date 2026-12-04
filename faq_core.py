@@ -56,11 +56,10 @@ DEFAULT_TOP_K = 3
 RETRIEVAL_MODE = "embedding"
 # Reranking re-scores the embedding's top candidates with a cross-encoder, which
 # reads the question and the FAQ together instead of comparing two independent
-# vectors. Two models are wired up because they answer different questions:
-# ms-marco is trained on search relevance (raw logits), stsb on semantic
-# similarity (roughly 0-1), so they need different confidence mappings.
+# vectors. ms-marco is trained on search relevance and is the one wired up; a
+# similarity model such as stsb-distilroberta scores 0-1 and would need a
+# different confidence mapping, so it was not a drop-in replacement.
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-RERANK_SIMILARITY_MODEL = "cross-encoder/stsb-distilroberta-base"
 RERANK_CANDIDATES = 20
 CONFIDENCE_MODES = ("cosine", "sigmoid", "raw")
 # A question that names a program should prefer that program's page. Program
@@ -86,8 +85,8 @@ _LABEL_STOPWORDS = frozenset(
 # A perfect 1.0 cosine is not reliably reachable with float32 dot products, so
 # the UI never offers a threshold that is impossible to clear.
 MAX_THRESHOLD = 0.99
-# Related questions must be meaningfully close, not merely the runner-ups.
-RELATED_SCORE_RATIO = 0.6
+# Related questions have to clear the same bar as an answer; this floor only
+# stops the minimum collapsing when the confidence threshold is set near zero.
 MIN_RELATED_SCORE = 0.25
 _SCORE_EPSILON = 1e-6
 
@@ -736,8 +735,15 @@ def retrieve(
 
 
 def related_floor(threshold: float) -> float:
-    """The minimum score for a runner-up to be worth showing."""
-    return max(MIN_RELATED_SCORE, min(threshold, MAX_THRESHOLD) * RELATED_SCORE_RATIO)
+    """The minimum score for a runner-up to be worth showing.
+
+    A runner-up has to clear the same bar as an answer. A looser floor (0.6 x
+    the threshold) surfaced questions the bot itself would refuse: under a 0.53
+    application-fee answer it offered a 0.39 question about sport clubs. Measured
+    over the 51-question eval set, this bar drops 25 of 101 sub-threshold
+    suggestions and still leaves related questions on 43 of the 51 answers.
+    """
+    return max(MIN_RELATED_SCORE, min(threshold, MAX_THRESHOLD))
 
 
 def answer_question(

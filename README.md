@@ -44,6 +44,10 @@ Requires Python 3.11+. The first run downloads the `all-MiniLM-L6-v2` model
 streamlit run app.py
 ```
 
+Related questions only appear when they would themselves clear the bar for an
+answer, so the expander cannot suggest a question the bot would refuse. The
+checkbox hides them; it does not change what is stored.
+
 Sidebar controls: minimum confidence, related questions, **Reload FAQ data**
 (clears the cache after you edit the JSON), and **Start a new chat**. The sidebar
 also reports when the corpus was last refreshed and says so plainly once it is

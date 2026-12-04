@@ -254,7 +254,9 @@ if user_question:
         faq_embeddings,
         threshold=confidence_threshold,
         top_k=faq_core.DEFAULT_TOP_K,
-        show_alternatives=show_alternatives,
+        # Computed either way: the checkbox is a display setting, so re-ticking
+        # it brings related questions back for answers already on screen.
+        show_alternatives=True,
         lexical=faq_lexical,
         lexical_mode=faq_core.RETRIEVAL_MODE,
         reranker=reranker,
