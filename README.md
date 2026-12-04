@@ -203,9 +203,13 @@ models in at build time, so the first question is not a cold download.
 
 1. Push this repository to a public GitHub repository.
 2. share.streamlit.io → New app → this repo, branch `main`, main file `app.py`.
-3. The free tier has ~1 GB of RAM and torch plus two models is the tight part.
-   If the cold start dies, add `FAQ_RERANK = "off"` in the app's secrets and it
-   runs embedding-only with one model.
+3. Under *Advanced settings* pick Python 3.12 (the default) or 3.11+ — the code
+   needs 3.11 or newer, and 3.10 is end-of-life.
+4. The free tier is documented at 690 MB–2.7 GB of RAM and sleeps after 12 hours
+   without traffic. Both models fit, but the container is ephemeral, so the
+   first visit after a sleep re-downloads them (~180 MB) and takes a while. If
+   it does hit the memory ceiling, add `FAQ_RERANK = "off"` to the app's
+   secrets and it runs embedding-only with one model.
 
 **Hugging Face Spaces (Docker SDK)** — 16 GB of RAM instead of 1 GB, but
 Docker Spaces now require a **PRO plan** for personal accounts, so this is the

@@ -6,6 +6,8 @@
 #
 # CI and the test suite use requirements-dev.txt instead: they never load the
 # model (tests replace it with a deterministic fake), so they stay fast/offline.
-streamlit>=1.36,<2
+# Pinned exactly: Streamlit Community Cloud reinstalls this file on every reboot,
+# so a range would let the framework change under a running deployment.
+streamlit==1.68.0
 sentence-transformers>=3.0,<7
 numpy>=1.26,<3
