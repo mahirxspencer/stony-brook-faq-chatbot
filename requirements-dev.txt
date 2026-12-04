@@ -7,7 +7,9 @@
 pytest>=8
 ruff>=0.6
 mypy>=1.10
-streamlit>=1.36,<2
+# Matches requirements.txt exactly, so CI tests the framework version that gets
+# deployed instead of a nearby one.
+streamlit==1.68.0
 numpy>=1.26,<3
 requests>=2.31,<3
 beautifulsoup4>=4.12,<5

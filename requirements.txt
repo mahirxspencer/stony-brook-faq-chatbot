@@ -6,6 +6,11 @@
 #
 # CI and the test suite use requirements-dev.txt instead: they never load the
 # model (tests replace it with a deterministic fake), so they stay fast/offline.
+# Linux hosts (the Dockerfile, Streamlit Cloud) otherwise resolve torch to a
+# build that drags several GB of CUDA libraries into a CPU-only app. The +cpu
+# wheels live on PyTorch's own index; every other package still comes from PyPI.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Pinned exactly: Streamlit Community Cloud reinstalls this file on every reboot,
 # so a range would let the framework change under a running deployment.
 streamlit==1.68.0

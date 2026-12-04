@@ -196,13 +196,17 @@ file.
 ## Deploy
 
 This is a Streamlit app plus two model downloads (~180 MB: MiniLM and the
-cross-encoder), so a host needs roughly 1.5 GB of RAM. `Dockerfile` bakes both
-models in at build time, so the first question is not a cold download.
+cross-encoder), so allow about 1 GB of RAM. `Dockerfile` bakes both models in at
+build time, so the first question is not a cold download. The image has **not
+been built on this machine** (Docker is not installed here), so it is reviewed
+by hand rather than verified, though every command in it has been run on its
+own.
 
 **Streamlit Community Cloud — the free path:**
 
 1. Push this repository to a public GitHub repository.
 2. share.streamlit.io → New app → this repo, branch `main`, main file `app.py`.
+   The app lands on `https://<name>.streamlit.app`.
 3. Under *Advanced settings* pick Python 3.12 (the default) or 3.11+ — the code
    needs 3.11 or newer, and 3.10 is end-of-life.
 4. The free tier is documented at 690 MB–2.7 GB of RAM and sleeps after 12 hours
@@ -211,7 +215,7 @@ models in at build time, so the first question is not a cold download.
    it does hit the memory ceiling, add `FAQ_RERANK = "off"` to the app's
    secrets and it runs embedding-only with one model.
 
-**Hugging Face Spaces (Docker SDK)** — 16 GB of RAM instead of 1 GB, but
+**Hugging Face Spaces (Docker SDK)** — 16 GB of RAM instead of 2.7 GB, but
 Docker Spaces now require a **PRO plan** for personal accounts, so this is the
 paid option:
 
