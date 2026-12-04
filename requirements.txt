@@ -1,0 +1,11 @@
+# Runtime dependencies for the chatbot itself.
+#
+# torch is not listed: sentence-transformers pulls the correct build for your
+# platform. Listing it here previously forced an unpinned major version on top.
+# Upper bounds keep a surprise breaking release from arriving unannounced.
+#
+# CI and the test suite use requirements-dev.txt instead: they never load the
+# model (tests replace it with a deterministic fake), so they stay fast/offline.
+streamlit>=1.36,<2
+sentence-transformers>=3.0,<7
+numpy>=1.26,<3

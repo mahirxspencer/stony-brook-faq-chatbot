@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stony-brook-faq-chatbot"
+version = "0.2.0"
+description = "Retrieval-based Stony Brook FAQ chatbot built on Streamlit and sentence-transformers"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.36,<2",
+    "sentence-transformers>=3.0,<7",
+    "numpy>=1.26,<3",
+]
+
+[project.optional-dependencies]
+ingest = ["requests>=2.31,<3", "beautifulsoup4>=4.12,<5"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "streamlit>=1.36,<2",
+    "numpy>=1.26,<3",
+    "requests>=2.31,<3",
+    "beautifulsoup4>=4.12,<5",
+]
+
+[project.scripts]
+faq-ingest = "ingest:main"
+faq-eval = "eval_retrieval:main"
+
+[tool.setuptools]
+py-modules = ["faq_core", "ingest", "eval_retrieval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["faq_core.py", "ingest.py", "eval_retrieval.py"]
+
+[[tool.mypy.overrides]]
+module = ["bs4.*", "sentence_transformers.*"]
+ignore_missing_imports = true

@@ -1,0 +1,72 @@
+# Pages scraped into stony_brook_faqs.json, as "URL | program label".
+#
+# The label is the program/topic the page belongs to. It is embedded in front of
+# each question, because several programs ask the same thing ("When is the
+# application deadline?") and the bare question cannot say which program a user
+# meant. It is also shown next to related questions in the UI.
+#
+# Curation rule: student-facing FAQ pages only. Employee/administrative pages
+# (travel cards, procurement, research security, grants, donor relations,
+# accounting) also parse, but they would swamp the corpus with questions no
+# student asks and measurably hurt retrieval on student questions.
+#
+# Refresh with:
+#     python ingest.py --from-file sources.txt --replace
+#
+# Enumerate candidates from https://www.stonybrook.edu/sitemap.xml; some listed
+# pages are already dead (e.g. business/graduate/faqs.html returns 404).
+#
+# --- Admissions / cost / billing ---
+https://www.stonybrook.edu/commcms/spd/admissions/faq.php | School of Professional Development (SPD) admissions
+https://www.stonybrook.edu/commcms/finaid/frequently_asked_questions.php | Financial Aid office
+https://www.stonybrook.edu/commcms/finaid/newstudents/faq.php | Financial Aid for new students
+https://www.stonybrook.edu/commcms/finaid/scholarships/FAQs.php | Financial Aid scholarships
+https://www.stonybrook.edu/sfs/faq.html | Student Financial Services billing
+https://www.stonybrook.edu/cbtp/admissions/faqs.html | CBTP program admissions
+https://www.stonybrook.edu/eeonline/admissions/faq.html | Electrical Engineering online MS program
+https://www.stonybrook.edu/futurescholars/faqs.html | Future Scholars program
+
+# --- Campus life / services ---
+https://www.stonybrook.edu/mealplan/faqs.html | Meal plans
+https://www.stonybrook.edu/campuscard/faqs.html | Campus ID card
+https://www.stonybrook.edu/wolfiewallet/faqs.html | Wolfie Wallet
+https://www.stonybrook.edu/mobility-and-parking/parking/faqs.html | Parking and transportation
+https://www.stonybrook.edu/commuters/q-and-a.html | Commuter services and off-campus housing
+https://www.stonybrook.edu/beyondthebrook/Off-Campus-Trips/faq.html | Off-campus trips
+https://www.stonybrook.edu/res/housing/temporary-tripling-faqs.html | Residential housing temporary tripling
+https://www.stonybrook.edu/res/resident-assistant-resources/frequently-asked-questions.html | Resident Assistant program
+https://www.stonybrook.edu/rec/be-active/sport-clubs/faq.html | Sport clubs
+https://www.stonybrook.edu/rec/special-events/outdoor-adventure/agenda/faqs.html | Outdoor Adventure program
+https://www.stonybrook.edu/recycling/faq.html | Recycling
+https://www.stonybrook.edu/food-pantry/for-guests/faq.html | Food pantry
+https://www.stonybrook.edu/vets/faqs.html | Veterans services
+
+# --- Support / safety / policy ---
+https://www.stonybrook.edu/studentsupport/about-us/faq.html | Student Support Team
+https://www.stonybrook.edu/care/faqs.html | CARE team student support
+https://www.stonybrook.edu/oea-equity/resources/frequently-ask-question-faqs.html | Office of Equity and Access
+https://www.stonybrook.edu/oea-sm-ix/resources/faqs.html | Title IX and sexual misconduct reporting
+https://www.stonybrook.edu/oea-accessibility/resources/faq.html | Workplace and campus accessibility accommodations
+https://www.stonybrook.edu/hazingprevention/FAQ/faq.html | Hazing prevention
+https://www.stonybrook.edu/sccs/policies/samaritan-faq.html | Good Samaritan policy
+https://www.stonybrook.edu/policy/faqs.html | University policy
+
+# --- Academic programs / advising ---
+https://www.stonybrook.edu/gened/resources/faq.html | General education (SBC) requirements
+https://www.stonybrook.edu/biology/academic-advising/frequently-asked-questions.html | Biology undergraduate advising
+https://www.stonybrook.edu/psychology/undergraduate/forms-and-faqs.html | Psychology undergraduate advising
+https://www.stonybrook.edu/psychology/graduate/faqs.html | Psychology graduate program
+https://www.stonybrook.edu/biochem/education/undergraduate/frequently-asked-questions.html | Biochemistry undergraduate major
+https://www.stonybrook.edu/biochem/education/biochem-masters/masters-faqs.html | Biochemistry and Cell Biology MS program
+https://www.stonybrook.edu/neurobiology/academics/graduateprograms/ms-program/ms-faq.html | Neurobiology MS program
+https://www.stonybrook.edu/wgss/graduate/admissions-faq.html | Women's and Gender Studies graduate program
+https://www.stonybrook.edu/higher-education-administration/about/faq.html | Higher Education Administration MS program
+https://www.stonybrook.edu/ace/faq/index.html | ACE program
+https://www.stonybrook.edu/garcia/summer-program/faqs.html | Garcia Summer Scholars program
+https://www.stonybrook.edu/llrc/students/foreign-language-exams/placement-exam/faq-placement.html | Foreign language placement exam
+https://www.stonybrook.edu/llrc/students/foreign-language-exams/challenge-exam/faq-challenge.html | Foreign language challenge exam
+
+# --- Events ---
+https://www.stonybrook.edu/commencement/faq.html | Commencement
+https://www.stonybrook.edu/homecoming/faq.html | Homecoming
+https://www.stonybrook.edu/business/_convocation/faqs.html | College of Business convocation

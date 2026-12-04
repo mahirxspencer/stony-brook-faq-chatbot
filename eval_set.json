@@ -1,0 +1,222 @@
+{
+  "in_scope": [
+    {
+      "question": "How do I apply for financial aid and when should I do it?",
+      "expected": "How and when do I apply for financial aid?"
+    },
+    {
+      "question": "What does EFC mean and how is it figured out?",
+      "expected": "What is EFC and how is it calculated?"
+    },
+    {
+      "question": "What is the cost of attendance?",
+      "expected": "What is the Cost of Attendance (COA)?"
+    },
+    {
+      "question": "Where can I get information about scholarships?",
+      "expected": "How do I find out about scholarships?"
+    },
+    {
+      "question": "When can I see my financial aid award package?",
+      "expected": "How do I know when I can view my Financial Aid Award package?"
+    },
+    {
+      "question": "Do I have to file the FAFSA every year?",
+      "expected": "Am I required to complete a FAFSA Application each academic year?"
+    },
+    {
+      "question": "How do I get my refund check?",
+      "expected": "How do I get my refund check?"
+    },
+    {
+      "question": "Can I get an on campus job without work study?",
+      "expected": "Can I still have a job on-campus even if I do not have Work-Study?"
+    },
+    {
+      "question": "How do I appeal a parking ticket?",
+      "expected": "How do I appeal a ticket?"
+    },
+    {
+      "question": "Can I pay parking tickets online?",
+      "expected": "Can I pay tickets online?"
+    },
+    {
+      "question": "Do I need a permit to park a motorcycle?",
+      "expected": "Do I need a permit for a motorcycle?"
+    },
+    {
+      "question": "Are there visitor parking permits?",
+      "expected": "Are there visitor parking permits?"
+    },
+    {
+      "question": "Can I give my parking permit to another person?",
+      "expected": "Can you transfer a parking permit?"
+    },
+    {
+      "question": "Should I buy renters insurance?",
+      "expected": "Should I get renters' insurance?"
+    },
+    {
+      "question": "Is there a cap on how many roommates I can have?",
+      "expected": "Is there a limit to the number of roommates or housemates I can have?"
+    },
+    {
+      "question": "How far ahead should I start house hunting?",
+      "expected": "How early should I start looking for a residence?"
+    },
+    {
+      "question": "Who fixes things that break in a rented apartment?",
+      "expected": "Is it the responsibility of the landlord or the tenant to make repairs in the house or apartment?"
+    },
+    {
+      "question": "How do I set up direct deposit for my refund?",
+      "expected": "How do I edit/update my Direct Deposit Account information?"
+    },
+    {
+      "question": "Can the broad based fees be waived?",
+      "expected": "Can fees be waived?"
+    },
+    {
+      "question": "What is TOPP and when can I sign up?",
+      "expected": "When can I enroll in TOPP (Time Option Payment Plan)?"
+    },
+    {
+      "question": "Do you offer a payment plan for tuition?",
+      "expected": "Do you have a payment plan?"
+    },
+    {
+      "question": "I want to check that my FAFSA arrived",
+      "expected": "Was my FAFSA received?"
+    },
+    {
+      "question": "What TOEFL score do I need to be admitted?",
+      "expected": "What are the minimum scores required for admission?"
+    },
+    {
+      "question": "Am I required to take the TOEFL?",
+      "expected": "I am an international student attending a college or university in the United States, do I have to take the TOEFL?"
+    },
+    {
+      "question": "What is the minimum GPA for admission?",
+      "expected": "Is there a minimum grade point average (GPA) needed for admission?"
+    },
+    {
+      "question": "How much does it cost to apply?",
+      "expected": "What is the application fee?"
+    },
+    {
+      "question": "Can I take graduate classes without being in a degree program?",
+      "expected": "Can I take a graduate course without entering a degree program?"
+    },
+    {
+      "question": "What counts as an official transcript?",
+      "expected": "What constitutes an official, final transcript?"
+    },
+    {
+      "question": "Where can I find housing information?",
+      "expected": "Where can I find information about Housing?"
+    },
+    {
+      "question": "My family finances changed after I filed the FAFSA, what now?",
+      "expected": "My family’s financial situation has changed. What should I do?"
+    },
+    {
+      "question": "What are the SPD application deadlines?",
+      "expected": "What are the deadlines for applying to the School of Professional Development?"
+    },
+    {
+      "question": "SPD deadline to apply",
+      "expected": "What are the deadlines for applying to the School of Professional Development?"
+    },
+    {
+      "question": "Does MAPS allow a motorcycle permit?",
+      "expected": "Do I need a permit for a motorcycle?"
+    },
+    {
+      "question": "Can I get a SFS refund check?",
+      "expected": "How do I get my refund check?"
+    },
+    {
+      "question": "SBU application fee amount",
+      "expected": "What is the application fee?"
+    },
+    {
+      "question": "Is my FAFSA on file at SBU?",
+      "expected": "Was my FAFSA received?"
+    },
+    {
+      "question": "How is the meal plan billed and paid for?",
+      "expected": "How do I pay for my meal plan?"
+    },
+    {
+      "question": "Does financial aid cover my meal plan?",
+      "expected": "I am planning to apply for financial aid. Is the meal plan included?"
+    },
+    {
+      "question": "Why do upperclassmen still need a meal plan?",
+      "expected": "Why are upperclassmen still required to have a meal plan?"
+    },
+    {
+      "question": "How long does temporary tripling last in housing?",
+      "expected": "How long will temporary tripling last?"
+    },
+    {
+      "question": "Who is allowed to walk at spring commencement?",
+      "expected": "Who is eligible to walk in the Spring Commencement ceremony?"
+    },
+    {
+      "question": "How long does the commencement ceremony take?",
+      "expected": "How long is the Commencement ceremony?"
+    },
+    {
+      "question": "Can I reschedule my foreign language placement exam?",
+      "expected": "How do I cancel/reschedule my Foreign Language Placement Exam (FLPE)?"
+    },
+    {
+      "question": "Do I need the placement exam if I took AP Spanish?",
+      "expected": "Do I need to take a Foreign Language Placement Exam (FLPE) if I took the AP, IB, or SAT II?"
+    },
+    {
+      "question": "How do I declare a biology major?",
+      "expected": "How do I declare the Biology major/minor/specialization?"
+    },
+    {
+      "question": "Where do sport clubs meet?",
+      "expected": "Where do sport clubs meet?"
+    },
+    {
+      "question": "What services are available for veterans?",
+      "expected": "I am a veteran, and would like to know what services are available."
+    },
+    {
+      "question": "Is Wolfie Wallet the same as the meal plan?",
+      "expected": "Is Wolfie Wallet part of the meal plan?"
+    },
+    {
+      "question": "Do I have to do the practicum in the higher education administration program?",
+      "expected": "Am I required to complete the practicum course?"
+    },
+    {
+      "question": "Do I have to register for Homecoming events?",
+      "expected": "Do I need to register to attend Homecoming events?"
+    },
+    {
+      "question": "What is the difference between a challenge exam and a placement exam?",
+      "expected": "What's the difference between Challenge and Placement Exams?"
+    }
+  ],
+  "out_of_scope": [
+    "How do I reset my NetID password?",
+    "When is spring break this year?",
+    "What is the deadline for the computer science PhD program?",
+    "How many credits does a biology major need?",
+    "Where is the nearest train station?",
+    "What are the dining hall hours on Sunday?",
+    "How do I join the marching band?",
+    "Is there a gym on campus?",
+    "What is the name of the university mascot?",
+    "How do I declare a double major in history?",
+    "How do I appeal a grade?",
+    "Who is the current university president?"
+  ]
+}

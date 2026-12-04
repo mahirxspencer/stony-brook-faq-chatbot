@@ -1,0 +1,13 @@
+# Development and CI dependencies.
+#
+# Deliberately excludes sentence-transformers/torch: the test suite injects a
+# deterministic fake embedder, so tests and linting run in seconds and offline.
+# `pytest -m model` style integration runs, if you add them, belong in a
+# separate job that installs requirements.txt.
+pytest>=8
+ruff>=0.6
+mypy>=1.10
+streamlit>=1.36,<2
+numpy>=1.26,<3
+requests>=2.31,<3
+beautifulsoup4>=4.12,<5
