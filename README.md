@@ -199,23 +199,27 @@ This is a Streamlit app plus two model downloads (~180 MB: MiniLM and the
 cross-encoder), so a host needs roughly 1.5 GB of RAM. `Dockerfile` bakes both
 models in at build time, so the first question is not a cold download.
 
-**Hugging Face Spaces — recommended**, because the free CPU tier has 16 GB
-where Streamlit's free tier has ~1 GB, and torch plus two models is the tight
-part:
-
-1. Create a Space → SDK **Docker** → blank template.
-2. Push this repository to it:
-   `git remote add space https://huggingface.co/spaces/<user>/<space>` then
-   `git push space main` (or upload the files in the web UI).
-3. The Space builds `Dockerfile`, serves on port 7860 and health-checks
-   `/_stcore/health`.
-
-**Streamlit Community Cloud — no Docker, but tighter memory:**
+**Streamlit Community Cloud — the free path:**
 
 1. Push this repository to a public GitHub repository.
 2. share.streamlit.io → New app → this repo, branch `main`, main file `app.py`.
-3. If the cold start times out while downloading both models, set
-   `FAQ_RERANK=off` in the app's secrets and it runs embedding-only.
+3. The free tier has ~1 GB of RAM and torch plus two models is the tight part.
+   If the cold start dies, add `FAQ_RERANK = "off"` in the app's secrets and it
+   runs embedding-only with one model.
+
+**Hugging Face Spaces (Docker SDK)** — 16 GB of RAM instead of 1 GB, but
+Docker Spaces now require a **PRO plan** for personal accounts, so this is the
+paid option:
+
+1. Create a Space → SDK **Docker** (huggingface.co/new-space).
+2. `git remote add space https://huggingface.co/spaces/<user>/<space>` then
+   `git push space main`.
+3. Gotcha: a Space is initialised from **its own `README.md`** YAML block
+   (`sdk: docker`, `app_port: 7860`). Pushing this repo's README overwrites it
+   and the Space silently stops being a Docker Space — copy that YAML block to
+   the top of `README.md` before pushing, or push everything except README.md.
+4. The Space builds `Dockerfile`, serves on 7860 and health-checks
+   `/_stcore/health`.
 
 **Anywhere else:** `docker build -t faq-bot . && docker run -p 7860:7860 faq-bot`
 
