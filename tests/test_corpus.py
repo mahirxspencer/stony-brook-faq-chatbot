@@ -1,0 +1,97 @@
+"""Invariants of the shipped artefacts: the corpus, its source list, the eval set.
+
+These run offline and need no model. They exist because two mechanisms carry
+most of the retrieval quality — hand-written program labels and a curated
+source list — and both fail silently: a page that quietly 404s just shrinks the
+corpus, and a re-ingest without labels quietly breaks disambiguation between
+programs that ask the same question.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from conftest import ROOT
+
+import faq_core
+import ingest
+
+DATA_PATH = ROOT / "stony_brook_faqs.json"
+SOURCES_PATH = ROOT / "sources.txt"
+EVAL_PATH = ROOT / "eval_set.json"
+
+
+@pytest.fixture(scope="module")
+def dataset() -> faq_core.FaqDataset:
+    return faq_core.load_faqs(DATA_PATH)
+
+
+@pytest.fixture(scope="module")
+def eval_set() -> dict[str, list[dict[str, str]]]:
+    return json.loads(EVAL_PATH.read_text(encoding="utf-8"))
+
+
+def test_the_shipped_corpus_loads_without_skipped_entries(dataset) -> None:
+    assert dataset.faqs
+    assert dataset.skipped == 0, "a shipped corpus should not contain unusable entries"
+
+
+def test_every_entry_carries_a_program_label(dataset) -> None:
+    unlabelled = [faq["prompt"] for faq in dataset.faqs if not faq.get("source_label")]
+    assert not unlabelled, (
+        f"{len(unlabelled)} entries lost their label, e.g. {unlabelled[:3]}. "
+        "Re-ingest with --from-file sources.txt."
+    )
+
+
+def test_every_listed_source_contributed_entries(dataset) -> None:
+    listed = {faq_core.normalize_url(url) for url, _ in ingest.read_sources(SOURCES_PATH)}
+    present = {faq_core.normalize_url(faq["source_url"]) for faq in dataset.faqs}
+
+    missing = sorted(url for url in listed - present if url is not None)
+    assert not missing, (
+        f"{len(missing)} page(s) in sources.txt produced no entries "
+        f"(dead page or broken extractor?): {missing[:3]}"
+    )
+
+
+def test_every_source_line_has_a_label() -> None:
+    unlabelled = [url for url, label in ingest.read_sources(SOURCES_PATH) if not label]
+    assert not unlabelled, f"sources.txt lines without a label: {unlabelled[:3]}"
+
+
+def test_no_duplicate_prompts(dataset) -> None:
+    prompts = [faq["prompt"].casefold() for faq in dataset.faqs]
+    duplicates = {prompt for prompt in prompts if prompts.count(prompt) > 1}
+    assert not duplicates, f"duplicate prompts: {sorted(duplicates)[:3]}"
+
+
+def test_no_entry_has_an_empty_answer(dataset) -> None:
+    assert all(faq["answer"].strip() for faq in dataset.faqs)
+
+
+def test_each_expected_answer_resolves_to_exactly_one_prompt(dataset, eval_set) -> None:
+    """An ambiguous needle would make the eval measure the wrong thing."""
+    prompts = [faq["prompt"].casefold() for faq in dataset.faqs]
+    ambiguous: list[str] = []
+    for item in eval_set["in_scope"]:
+        expected = item["expected"].casefold()
+        matches = [prompt for prompt in prompts if expected in prompt]
+        if len(matches) != 1:
+            ambiguous.append(f"{item['expected']!r} -> {len(matches)} matches")
+
+    assert not ambiguous, ambiguous[:3]
+
+
+def test_eval_set_has_unique_questions(eval_set) -> None:
+    questions = [item["question"].casefold() for item in eval_set["in_scope"]]
+    questions += [question.casefold() for question in eval_set["out_of_scope"]]
+
+    duplicates = {question for question in questions if questions.count(question) > 1}
+    assert not duplicates, f"duplicate eval questions: {sorted(duplicates)[:3]}"
+
+
+def test_eval_set_covers_in_and_out_of_scope(eval_set) -> None:
+    assert len(eval_set["in_scope"]) >= 20
+    assert len(eval_set["out_of_scope"]) >= 5

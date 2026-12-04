@@ -103,8 +103,12 @@ def render_message(message: dict[str, Any]) -> None:
         links = message.get("links") or []
         if links:
             st.markdown("**Sources**")
+            # The program label matters when several programs answer the same
+            # question: it says whose deadline or policy this is.
+            label = str(message.get("label") or "")
+            prefix = f"{escape_markdown(label)} — " if label else ""
             for link in links:
-                st.markdown(f"- [{escape_markdown(display_label(link))}]({link})")
+                st.markdown(f"- {prefix}[{escape_markdown(display_label(link))}]({link})")
 
         alternatives = message.get("alternatives") or []
         if alternatives:
@@ -121,9 +125,11 @@ def render_message(message: dict[str, Any]) -> None:
 
 def build_assistant_message(answer: faq_core.Answer) -> dict[str, Any]:
     """Session-state payload: prompts and scores only, never whole FAQ copies."""
+    matched = answer.matched
     return {
         "role": "assistant",
         "content": answer.text,
+        "label": str(matched.faq.get("source_label", "")) if matched is not None else "",
         "links": list(answer.links),
         "alternatives": [
             {

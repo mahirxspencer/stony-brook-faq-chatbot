@@ -128,6 +128,16 @@ def test_unavailable_reranker_degrades_to_embeddings(make_app, monkeypatch: pyte
     assert "online" in app.session_state["messages"][2]["content"].lower()
 
 
+def test_answer_shows_the_program_label(make_app) -> None:
+    labelled = [{**SAMPLE_FAQS[0], "source_label": "Program A"}]
+
+    app = ask(make_app(labelled), ON_TOPIC)
+    rendered = " ".join(markdown.value for markdown in app.markdown)
+
+    assert not app.exception
+    assert "Program A" in rendered
+
+
 def test_off_topic_question_abstains(make_app) -> None:
     app = ask(make_app(), OFF_TOPIC)
     message = app.session_state["messages"][2]
