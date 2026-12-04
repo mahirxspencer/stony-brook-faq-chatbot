@@ -97,7 +97,7 @@ def initialize_state() -> None:
         st.session_state.messages = [dict(_GREETING_MESSAGE)]
 
 
-def render_message(message: dict[str, Any]) -> None:
+def render_message(message: dict[str, Any], *, show_alternatives: bool = True) -> None:
     with st.chat_message(message["role"]):
         st.markdown(escape_markdown(str(message.get("content", ""))), unsafe_allow_html=False)
 
@@ -112,7 +112,9 @@ def render_message(message: dict[str, Any]) -> None:
                 st.markdown(f"- {prefix}[{escape_markdown(display_label(link))}]({link})")
 
         alternatives = message.get("alternatives") or []
-        if alternatives:
+        # Checked at render time, not only when answering: an answer already on
+        # screen has to respect the toggle too, or unticking it does nothing.
+        if alternatives and show_alternatives:
             with st.expander("Related FAQ questions"):
                 for alternative in alternatives:
                     score = float(alternative.get("score", 0.0))
@@ -237,7 +239,7 @@ if RERANK_ENABLED:
 initialize_state()
 
 for message in st.session_state.messages:
-    render_message(message)
+    render_message(message, show_alternatives=show_alternatives)
 
 user_question = st.chat_input("Ask a Stony Brook question")
 
@@ -260,4 +262,4 @@ if user_question:
 
     assistant_message = build_assistant_message(answer)
     st.session_state.messages.append(assistant_message)
-    render_message(assistant_message)
+    render_message(assistant_message, show_alternatives=show_alternatives)

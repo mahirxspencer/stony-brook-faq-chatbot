@@ -168,6 +168,25 @@ def test_related_questions_toggle(make_app) -> None:
     assert app.session_state["messages"][2]["alternatives"] == []
 
 
+def test_related_questions_toggle_hides_answers_already_shown(make_app) -> None:
+    """Unticking must reach the transcript, not just the next answer."""
+    app = ask(make_app([SAMPLE_FAQS[0], RELATED_FAQ]), ON_TOPIC)
+    assert len(app.expander) == 1
+
+    app.checkbox[0].set_value(False)
+    app.run()
+
+    assert not app.exception
+    assert len(app.expander) == 0
+    # The answer itself stays; only the expander goes.
+    assert "online" in app.session_state["messages"][2]["content"].lower()
+
+    app.checkbox[0].set_value(True)
+    app.run()
+
+    assert len(app.expander) == 1
+
+
 def test_session_state_stays_json_serializable(make_app) -> None:
     app = ask(make_app(), ON_TOPIC)
     json.dumps(app.session_state["messages"])  # must not raise

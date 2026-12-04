@@ -202,11 +202,11 @@ file.
 ## Deploy
 
 This is a Streamlit app plus two model downloads (~180 MB: MiniLM and the
-cross-encoder), so allow about 1 GB of RAM. `Dockerfile` bakes both models in at
-build time, so the first question is not a cold download. The image has **not
-been built on this machine** (Docker is not installed here), so it is reviewed
-by hand rather than verified, though every command in it has been run on its
-own.
+cross-encoder), so allow about 1 GB of RAM. A `Dockerfile` exists that would bake
+both models in at build time, so a container's first question would not be a
+cold download — but it has **not been built on this machine** (Docker is not
+installed here). Treat it as reviewed by hand rather than verified, though every
+command in it has been run on its own.
 
 **Streamlit Community Cloud — the free path, and the one this project runs on:**
 
