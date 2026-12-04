@@ -30,8 +30,16 @@ MODEL_NAME = "all-MiniLM-L6-v2"
 # the sweep optimum (decision accuracy 0.889, 48/51 answered correctly, 4/12
 # out-of-scope answered). The scale moved when labels were added to the embedded
 # text, which dilutes bare-question cosine; 0.60 was the optimum for unlabelled
-# embeddings. Below 0.45 confident wrong answers rise; above 0.60 genuine
-# questions start being refused. Re-run the sweep when sources.txt grows.
+# embeddings.
+#
+# 0.55 scores 0.873 and is deliberately NOT used: everything it silently gains
+# is in one band, and that band was inspected rather than argued about. Raising
+# it would refuse "How much does it cost to apply?" (0.529), "SBU application
+# fee amount" (0.534) and "What services are available for veterans?" (0.541)
+# while only suppressing "Is there a gym on campus?" (0.533) and "How do I
+# declare a double major in history?" (0.518). Three useful answers are worth
+# more than two mediocre ones are worth avoiding. Re-run the sweep when
+# sources.txt grows.
 DEFAULT_THRESHOLD = 0.50
 DEFAULT_TOP_K = 3
 # Measured with eval_retrieval.py --compare over 36 paraphrases (incl. acronym

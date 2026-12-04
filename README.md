@@ -195,11 +195,33 @@ file.
 
 ## Deploy
 
-Any host that can run `streamlit run app.py` works (Streamlit Community Cloud,
-a container, HF Spaces). `FAQ_DATA_PATH` and `FAQ_CACHE_DIR` override the data
-file and the embedding cache location, which is what the tests use to stay off
-the real filesystem paths; `FAQ_RERANK=off` drops the cross-encoder if the host
-cannot download two models.
+This is a Streamlit app plus two model downloads (~180 MB: MiniLM and the
+cross-encoder), so a host needs roughly 1.5 GB of RAM. `Dockerfile` bakes both
+models in at build time, so the first question is not a cold download.
+
+**Hugging Face Spaces — recommended**, because the free CPU tier has 16 GB
+where Streamlit's free tier has ~1 GB, and torch plus two models is the tight
+part:
+
+1. Create a Space → SDK **Docker** → blank template.
+2. Push this repository to it:
+   `git remote add space https://huggingface.co/spaces/<user>/<space>` then
+   `git push space main` (or upload the files in the web UI).
+3. The Space builds `Dockerfile`, serves on port 7860 and health-checks
+   `/_stcore/health`.
+
+**Streamlit Community Cloud — no Docker, but tighter memory:**
+
+1. Push this repository to a public GitHub repository.
+2. share.streamlit.io → New app → this repo, branch `main`, main file `app.py`.
+3. If the cold start times out while downloading both models, set
+   `FAQ_RERANK=off` in the app's secrets and it runs embedding-only.
+
+**Anywhere else:** `docker build -t faq-bot . && docker run -p 7860:7860 faq-bot`
+
+Environment: `FAQ_DATA_PATH` and `FAQ_CACHE_DIR` override the corpus and the
+embedding cache (the tests use them to stay off real paths), and
+`FAQ_RERANK=off` drops the cross-encoder so only one model is needed.
 
 ## Why retrieval is embedding-only
 

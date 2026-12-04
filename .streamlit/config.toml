@@ -1,0 +1,7 @@
+[server]
+# Hosted deployments never open a browser; keep the server quiet and reachable.
+headless = true
+
+[browser]
+# No usage statistics leave the host.
+gatherUsageStats = false
