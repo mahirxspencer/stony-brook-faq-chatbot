@@ -10,6 +10,8 @@ programs that ask the same question.
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 
 import pytest
 from conftest import ROOT
@@ -131,3 +133,38 @@ def test_freshness_says_yesterday() -> None:
     text, _ = faq_core.describe_freshness(datetime(2026, 12, 3), now=datetime(2026, 12, 4, 1, 0))
 
     assert text == "Corpus refreshed 2026-12-03 (yesterday)"
+
+
+def test_corpus_date_reads_the_scrape_date_ingest_recorded(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    data = tmp_path / "faqs.json"
+    data.write_text("[]", encoding="utf-8")
+    faq_core.corpus_date_path(data).write_text("2026-12-04\n", encoding="utf-8")
+    checkout = datetime(2026, 12, 8, 9, 0).timestamp()
+    os.utime(data, (checkout, checkout))
+
+    assert faq_core.corpus_date(data) == datetime(2026, 12, 4)
+
+
+def test_corpus_date_falls_back_to_the_file_mtime(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    data = tmp_path / "faqs.json"
+    data.write_text("[]", encoding="utf-8")
+    scraped = datetime(2026, 12, 4, 1, 39).timestamp()
+    os.utime(data, (scraped, scraped))
+
+    assert faq_core.corpus_date(data) == datetime.fromtimestamp(scraped)
+
+
+def test_corpus_date_survives_a_hand_mangled_sidecar(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    data = tmp_path / "faqs.json"
+    data.write_text("[]", encoding="utf-8")
+    faq_core.corpus_date_path(data).write_text("last tuesday\n", encoding="utf-8")
+    scraped = datetime(2026, 12, 4, 1, 39).timestamp()
+    os.utime(data, (scraped, scraped))
+
+    assert faq_core.corpus_date(data) == datetime.fromtimestamp(scraped)

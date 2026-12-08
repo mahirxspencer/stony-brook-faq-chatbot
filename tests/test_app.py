@@ -289,6 +289,21 @@ def test_sidebar_reports_corpus_freshness(make_app) -> None:
     assert "Corpus refreshed" in captions
 
 
+def test_freshness_uses_the_recorded_scrape_date_not_the_checkout(
+    make_app, tmp_path: Path
+) -> None:
+    data = tmp_path / "faqs.json"
+    data.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    # What a container leaves behind: the file was just copied, so its mtime is
+    # now, while the data itself is days old.
+    faq_core.corpus_date_path(data).write_text("2026-12-04\n", encoding="utf-8")
+
+    app = make_app(data_path=data)
+    captions = " ".join(caption.value for caption in app.caption)
+
+    assert "Corpus refreshed 2026-12-04" in captions
+
+
 def test_an_old_corpus_is_flagged_as_stale(make_app, tmp_path: Path) -> None:
     data = tmp_path / "old.json"
     data.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")

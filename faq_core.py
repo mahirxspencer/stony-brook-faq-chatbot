@@ -256,6 +256,35 @@ class FaqDataset:
         return summary
 
 
+# A container or a fresh clone rewrites the mtime of every file it copies, so a
+# corpus scraped days ago would claim to have been refreshed at deploy time.
+# ``ingest.py`` records the real date next to the JSON and this reads it back.
+CORPUS_DATE_SUFFIX = ".date"
+
+
+def corpus_date_path(data_path: str | Path) -> Path:
+    """The sidecar in which ``ingest.py`` records when the corpus was scraped."""
+    path = Path(data_path)
+    return path.with_name(path.name + CORPUS_DATE_SUFFIX)
+
+
+def corpus_date(data_path: str | Path) -> datetime:
+    """When the corpus was scraped, or its mtime when nothing recorded it.
+
+    The recorded date wins: a checkout copies the JSON and resets its mtime,
+    which would otherwise report any deploy as a fresh scrape. A missing or
+    hand-mangled sidecar falls back to the file rather than raising, because a
+    wrong-but-approximate date beats a sidebar that cannot load.
+    """
+    path = Path(data_path)
+    recorded = corpus_date_path(path)
+    try:
+        text = recorded.read_text(encoding="utf-8").strip()
+        return datetime.fromisoformat(text)
+    except (OSError, ValueError):
+        return datetime.fromtimestamp(path.stat().st_mtime)
+
+
 def describe_freshness(
     modified: datetime, *, now: datetime | None = None
 ) -> tuple[str, bool]:

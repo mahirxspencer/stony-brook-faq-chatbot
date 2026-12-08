@@ -9,7 +9,6 @@ from __future__ import annotations
 import os
 import re
 import sys
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -186,6 +185,7 @@ try:
     # here only feeds the cache key so a changed file is picked up.
     modified_ns = data_path.stat().st_mtime_ns if data_path.exists() else 0
     dataset = cached_dataset(str(data_path), modified_ns)
+    refreshed = faq_core.corpus_date(data_path)
 except (faq_core.FAQError, OSError) as error:
     st.error(str(error))
     st.stop()
@@ -193,9 +193,7 @@ except (faq_core.FAQError, OSError) as error:
 with st.sidebar:
     st.divider()
     st.caption(f"Knowledge base: {dataset.summary()}")
-    freshness, stale = faq_core.describe_freshness(
-        datetime.fromtimestamp(data_path.stat().st_mtime)
-    )
+    freshness, stale = faq_core.describe_freshness(refreshed)
     st.caption(f"{freshness} — re-run `ingest.py` to refresh." if stale else freshness)
     if dataset.skipped:
         st.caption(

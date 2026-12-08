@@ -23,6 +23,7 @@ import json
 import re
 import sys
 from collections.abc import Callable, Iterable, Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -465,6 +466,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     out_path.write_text(
         json.dumps(merged, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
+    )
+    # Frozen next to the JSON so a fresh clone cannot pass a copied file off as
+    # freshly scraped; see faq_core.corpus_date.
+    faq_core.corpus_date_path(out_path).write_text(
+        datetime.now().date().isoformat() + "\n", encoding="utf-8"
     )
     print(f"Wrote {len(merged)} entries to {out_path} ({added} new).")
     return 0 if not failures else 1

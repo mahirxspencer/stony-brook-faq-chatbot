@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -241,6 +242,7 @@ def test_dry_run_writes_nothing(
 
     assert exit_code == 0
     assert not out.exists()
+    assert not faq_core.corpus_date_path(out).exists()
     assert "Dry run" in capsys.readouterr().out
 
 
@@ -255,6 +257,7 @@ def test_write_path_produces_valid_knowledge_base(
     written = json.loads(out.read_text(encoding="utf-8"))
     assert len(written) == 2
     assert faq_core.load_faqs(out).total == 2
+    assert faq_core.corpus_date(out).date() == datetime.now().date()
 
 
 def test_fetch_failure_is_reported_and_does_not_abort(
