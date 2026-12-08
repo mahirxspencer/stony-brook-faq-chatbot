@@ -240,9 +240,6 @@ class FaqDataset:
     faqs: list[dict[str, Any]]
     total: int
     skipped: int
-    # Carried with the data so the caption cannot describe a different file
-    # than the one that was loaded.
-    refreshed: datetime
 
     @property
     def prompts(self) -> tuple[str, ...]:
@@ -373,13 +370,7 @@ def load_faqs(path: str | Path | None = None) -> FaqDataset:
             "Every entry needs a non-empty question and answer."
         )
 
-    return FaqDataset(
-        path=data_path,
-        faqs=faqs,
-        total=len(raw_data),
-        skipped=skipped,
-        refreshed=corpus_date(data_path),
-    )
+    return FaqDataset(path=data_path, faqs=faqs, total=len(raw_data), skipped=skipped)
 
 
 # --------------------------------------------------------------------------- embedding

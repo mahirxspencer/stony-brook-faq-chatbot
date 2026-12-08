@@ -185,6 +185,11 @@ try:
     # here only feeds the cache key so a changed file is picked up.
     modified_ns = data_path.stat().st_mtime_ns if data_path.exists() else 0
     dataset = cached_dataset(str(data_path), modified_ns)
+    # Read from the path, not from the dataset: Streamlit keeps cache_data
+    # across a hot reload, so a dataset pickled by the previous deploy can be
+    # returned to newer code, and a field added to FaqDataset would then be
+    # missing at runtime.
+    refreshed = faq_core.corpus_date(data_path)
 except (faq_core.FAQError, OSError) as error:
     st.error(str(error))
     st.stop()
@@ -192,7 +197,7 @@ except (faq_core.FAQError, OSError) as error:
 with st.sidebar:
     st.divider()
     st.caption(f"Knowledge base: {dataset.summary()}")
-    freshness, stale = faq_core.describe_freshness(dataset.refreshed)
+    freshness, stale = faq_core.describe_freshness(refreshed)
     st.caption(f"{freshness} — re-run `ingest.py` to refresh." if stale else freshness)
     if dataset.skipped:
         st.caption(
