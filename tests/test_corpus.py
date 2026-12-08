@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -147,7 +148,10 @@ def test_the_shipped_corpus_records_when_it_was_scraped() -> None:
     recorded = faq_core.corpus_date_path(faq_core.DEFAULT_DATA_PATH)
 
     assert recorded.exists(), f"{recorded.name} is missing next to the corpus"
-    assert datetime.fromisoformat(recorded.read_text(encoding="utf-8").strip())
+    scraped = datetime.fromisoformat(recorded.read_text(encoding="utf-8").strip())
+    # A stamp cannot be later than the day it was written (a day of slack keeps
+    # a machine behind UTC from failing a same-day re-scrape).
+    assert scraped <= datetime.now() + timedelta(days=1)
 
 
 def test_corpus_date_reads_the_scrape_date_ingest_recorded(tmp_path: Path) -> None:

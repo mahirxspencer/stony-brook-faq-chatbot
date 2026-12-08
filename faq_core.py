@@ -240,6 +240,9 @@ class FaqDataset:
     faqs: list[dict[str, Any]]
     total: int
     skipped: int
+    # Carried with the data so the caption cannot describe a different file
+    # than the one that was loaded.
+    refreshed: datetime
 
     @property
     def prompts(self) -> tuple[str, ...]:
@@ -269,8 +272,7 @@ def corpus_date_path(data_path: str | Path) -> Path:
     suffix is replaced rather than appended, because ``.json.date`` is the kind
     of name a deploy script quietly drops.
     """
-    path = Path(data_path)
-    return path.with_name(path.name).with_suffix(CORPUS_DATE_SUFFIX)
+    return Path(data_path).with_suffix(CORPUS_DATE_SUFFIX)
 
 
 def corpus_date(data_path: str | Path) -> datetime:
@@ -371,7 +373,13 @@ def load_faqs(path: str | Path | None = None) -> FaqDataset:
             "Every entry needs a non-empty question and answer."
         )
 
-    return FaqDataset(path=data_path, faqs=faqs, total=len(raw_data), skipped=skipped)
+    return FaqDataset(
+        path=data_path,
+        faqs=faqs,
+        total=len(raw_data),
+        skipped=skipped,
+        refreshed=corpus_date(data_path),
+    )
 
 
 # --------------------------------------------------------------------------- embedding

@@ -257,7 +257,30 @@ def test_write_path_produces_valid_knowledge_base(
     written = json.loads(out.read_text(encoding="utf-8"))
     assert len(written) == 2
     assert faq_core.load_faqs(out).total == 2
-    assert faq_core.corpus_date(out).date() == datetime.now().date()
+    assert (
+        faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip()
+        == datetime.now().date().isoformat()
+    )
+
+
+def test_a_run_that_scraped_nothing_does_not_stamp_a_fresh_date(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """An all-failed run rewrites the merged JSON, so it must not look like a refresh."""
+    out = tmp_path / "out.json"
+    out.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    faq_core.corpus_date_path(out).write_text("2026-01-05\n", encoding="utf-8")
+
+    def boom(url: str, timeout: float) -> str:
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(ingest, "fetch_page", boom)
+
+    assert ingest.main(["--url", "https://x.edu/faq", "--out", str(out)]) == 1
+    assert (
+        faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip()
+        == "2026-01-05"
+    )
 
 
 def test_fetch_failure_is_reported_and_does_not_abort(

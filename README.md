@@ -54,9 +54,9 @@ also reports when the corpus was last refreshed and says so plainly once it is
 older than `STALE_AFTER_DAYS` (180), because answers are verbatim scraped text
 and a stale knowledge base is a wrong one that otherwise looks identical to a
 fresh one. That date comes from the `stony_brook_faqs.date` sidecar that
-`ingest.py` writes, not from the JSON's modification time: a container or a
-fresh clone rewrites mtimes, which would otherwise report every deploy as a
-refresh.
+`ingest.py` writes whenever a run actually scrapes entries, not from the JSON's
+modification time: a container or a fresh clone rewrites mtimes, which would
+otherwise report every deploy as a refresh.
 
 On the narrow markdown escaping in the UI: scraped answers are untrusted text,
 so they are rendered escaped. That deliberately prevents injected links,

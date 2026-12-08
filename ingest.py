@@ -468,10 +468,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         encoding="utf-8",
     )
     # Frozen next to the JSON so a fresh clone cannot pass a copied file off as
-    # freshly scraped; see faq_core.corpus_date.
-    faq_core.corpus_date_path(out_path).write_text(
-        datetime.now().date().isoformat() + "\n", encoding="utf-8"
-    )
+    # freshly scraped; see faq_core.corpus_date. Only a run that actually got
+    # entries may stamp it: an all-failed run still rewrites the merged file,
+    # and claiming that as a refresh would be the very lie this date prevents.
+    if scraped:
+        faq_core.corpus_date_path(out_path).write_text(
+            datetime.now().date().isoformat() + "\n", encoding="utf-8"
+        )
     print(f"Wrote {len(merged)} entries to {out_path} ({added} new).")
     return 0 if not failures else 1
 
