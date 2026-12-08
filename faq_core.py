@@ -263,9 +263,14 @@ CORPUS_DATE_SUFFIX = ".date"
 
 
 def corpus_date_path(data_path: str | Path) -> Path:
-    """The sidecar in which ``ingest.py`` records when the corpus was scraped."""
+    """The sidecar in which ``ingest.py`` records when the corpus was scraped.
+
+    ``stony_brook_faqs.json`` gets ``stony_brook_faqs.date`` beside it: the JSON
+    suffix is replaced rather than appended, because ``.json.date`` is the kind
+    of name a deploy script quietly drops.
+    """
     path = Path(data_path)
-    return path.with_name(path.name + CORPUS_DATE_SUFFIX)
+    return path.with_name(path.name).with_suffix(CORPUS_DATE_SUFFIX)
 
 
 def corpus_date(data_path: str | Path) -> datetime:
