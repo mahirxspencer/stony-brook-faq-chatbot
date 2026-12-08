@@ -295,7 +295,11 @@ def describe_freshness(
     """How old the knowledge base is, and whether that age is a problem."""
     current = now or datetime.now()
     days = (current.date() - modified.date()).days
-    if days <= 0:
+    if days < 0:
+        # A stamp from the future is a clock or a hand edit, not freshness; it
+        # must not read as "today" and quietly disable the staleness warning.
+        return f"Corpus refreshed {modified:%Y-%m-%d} (dated in the future)", True
+    if days == 0:
         age = "today"
     elif days == 1:
         age = "yesterday"

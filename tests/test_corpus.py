@@ -154,6 +154,18 @@ def test_the_shipped_corpus_records_when_it_was_scraped() -> None:
     assert scraped <= datetime.now() + timedelta(days=1)
 
 
+def test_freshness_never_calls_a_future_stamp_today() -> None:
+    from datetime import datetime
+
+    text, stale = faq_core.describe_freshness(
+        datetime(2030, 1, 1), now=datetime(2026, 12, 8)
+    )
+
+    assert "2030-01-01" in text
+    assert "dated in the future" in text
+    assert stale is True
+
+
 def test_corpus_date_reads_the_scrape_date_ingest_recorded(tmp_path: Path) -> None:
     from datetime import datetime
 
