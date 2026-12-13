@@ -283,6 +283,91 @@ def test_a_run_that_scraped_nothing_does_not_stamp_a_fresh_date(
     )
 
 
+def test_a_partial_run_keeps_the_old_date_even_though_it_scraped(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``--replace`` drops a failed page's entries; that is not a refresh."""
+    out = tmp_path / "out.json"
+    out.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    faq_core.corpus_date_path(out).write_text("2026-01-05\n", encoding="utf-8")
+
+    def fetch(url: str, timeout: float) -> str:
+        if "dead" in url:
+            raise OSError("404 Client Error")
+        return JSON_LD_PAGE
+
+    monkeypatch.setattr(ingest, "fetch_page", fetch)
+
+    code = ingest.main(
+        [
+            "--url",
+            "https://x.edu/dead",
+            "--url",
+            "https://x.edu/faq",
+            "--out",
+            str(out),
+            "--replace",
+        ]
+    )
+
+    assert code == 1
+    assert faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip() == "2026-01-05"
+    assert "Corpus date unchanged" in capsys.readouterr().err
+    # The entries that did arrive are still written; only the claim moves.
+    assert json.loads(out.read_text(encoding="utf-8"))[0]["prompt"] == "How do I apply?"
+
+
+def test_a_clean_run_advances_an_old_date(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    out = tmp_path / "out.json"
+    out.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    faq_core.corpus_date_path(out).write_text("2026-01-05\n", encoding="utf-8")
+    monkeypatch.setattr(ingest, "fetch_page", lambda url, timeout: JSON_LD_PAGE)
+
+    assert ingest.main(["--url", "https://x.edu/faq", "--out", str(out)]) == 0
+    assert (
+        faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip()
+        == datetime.now().date().isoformat()
+    )
+
+
+def test_a_page_that_yields_no_entries_also_holds_the_date_back(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A silent markup change is a failed page, not a clean one."""
+    out = tmp_path / "out.json"
+    faq_core.corpus_date_path(out).write_text("2026-01-05\n", encoding="utf-8")
+
+    def fetch(url: str, timeout: float) -> str:
+        if "empty" in url:
+            return "<html><body><p>redesigned, no FAQ markup</p></body></html>"
+        return JSON_LD_PAGE
+
+    monkeypatch.setattr(ingest, "fetch_page", fetch)
+
+    code = ingest.main(
+        ["--url", "https://x.edu/good", "--url", "https://x.edu/empty", "--out", str(out)]
+    )
+
+    assert code == 1
+    assert faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip() == "2026-01-05"
+
+
+def test_a_date_that_cannot_be_written_is_reported_not_raised(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The JSON is already written by then; a traceback would bury the reason."""
+    out = tmp_path / "out.json"
+    unwritable = tmp_path / "absent" / "corpus.date"
+    monkeypatch.setattr(ingest, "fetch_page", lambda url, timeout: JSON_LD_PAGE)
+    monkeypatch.setattr(faq_core, "corpus_date_path", lambda path: unwritable)
+
+    assert ingest.main(["--url", "https://x.edu/faq", "--out", str(out)]) == 1
+    assert out.exists()
+    assert "Could not record the corpus date" in capsys.readouterr().err
+
+
 def test_fetch_failure_is_reported_and_does_not_abort(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

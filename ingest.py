@@ -467,16 +467,32 @@ def main(argv: Sequence[str] | None = None) -> int:
         json.dumps(merged, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+    print(f"Wrote {len(merged)} entries to {out_path} ({added} new).")
+
     # Frozen next to the JSON so a fresh clone cannot pass a copied file off as
-    # freshly scraped; see faq_core.corpus_date. Only a run that actually got
-    # entries may stamp it: an all-failed run still rewrites the merged file,
-    # and claiming that as a refresh would be the very lie this date prevents.
-    if scraped:
+    # freshly scraped; see faq_core.corpus_date. The date moves only on a clean
+    # run. A failed page is a hole in the corpus: with ``--replace`` it takes
+    # its entries with it, and a merge that lost a page is just as incomplete,
+    # so stamping today over either would claim a refresh that never covered
+    # the whole corpus. The old date stays, which understates freshness rather
+    # than overstating it.
+    if failures:
+        print(
+            f"Corpus date unchanged: {failures} page(s) failed, so this was a partial "
+            "refresh. Fix or remove them in the source list, then re-run.",
+            file=sys.stderr,
+        )
+        return 1
+    try:
         faq_core.corpus_date_path(out_path).write_text(
             datetime.now().date().isoformat() + "\n", encoding="utf-8"
         )
-    print(f"Wrote {len(merged)} entries to {out_path} ({added} new).")
-    return 0 if not failures else 1
+    except OSError as error:
+        # The JSON is already newer than the date now; say so instead of
+        # raising a traceback that buries the reason the caption lags.
+        print(f"Could not record the corpus date: {error}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
