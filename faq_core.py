@@ -272,6 +272,19 @@ def corpus_date_path(data_path: str | Path) -> Path:
     return Path(data_path).with_suffix(CORPUS_DATE_SUFFIX)
 
 
+def recorded_corpus_date(data_path: str | Path) -> datetime | None:
+    """The scrape date ``ingest.py`` wrote beside the JSON, or ``None``.
+
+    ``None`` means nothing recorded a scrape, which is not the same as fresh:
+    callers use it to keep a file's own timestamp from reading as a refresh.
+    """
+    try:
+        text = corpus_date_path(data_path).read_text(encoding="utf-8").strip()
+        return datetime.fromisoformat(text)
+    except (OSError, ValueError):
+        return None
+
+
 def corpus_date(data_path: str | Path) -> datetime:
     """When the corpus was scraped, or its mtime when nothing recorded it.
 
@@ -280,32 +293,35 @@ def corpus_date(data_path: str | Path) -> datetime:
     hand-mangled sidecar falls back to the file rather than raising, because a
     wrong-but-approximate date beats a sidebar that cannot load.
     """
-    path = Path(data_path)
-    recorded = corpus_date_path(path)
-    try:
-        text = recorded.read_text(encoding="utf-8").strip()
-        return datetime.fromisoformat(text)
-    except (OSError, ValueError):
-        return datetime.fromtimestamp(path.stat().st_mtime)
+    recorded = recorded_corpus_date(data_path)
+    if recorded is not None:
+        return recorded
+    return datetime.fromtimestamp(Path(data_path).stat().st_mtime)
 
 
 def describe_freshness(
-    modified: datetime, *, now: datetime | None = None
+    modified: datetime, *, now: datetime | None = None, recorded: bool = True
 ) -> tuple[str, bool]:
-    """How old the knowledge base is, and whether that age is a problem."""
+    """How old the knowledge base is, and whether that age is a problem.
+
+    ``recorded=False`` says ``modified`` is the file's own timestamp, not a
+    scrape date, so the caption must not read as a refresh: copying a file sets
+    its mtime, and that copy says nothing about when anyone scraped a page.
+    """
     current = now or datetime.now()
     days = (current.date() - modified.date()).days
+    label = "Corpus refreshed" if recorded else "Corpus file dated"
     if days < 0:
         # A stamp from the future is a clock or a hand edit, not freshness; it
         # must not read as "today" and quietly disable the staleness warning.
-        return f"Corpus refreshed {modified:%Y-%m-%d} (dated in the future)", True
+        return f"{label} {modified:%Y-%m-%d} (dated in the future)", True
     if days == 0:
         age = "today"
     elif days == 1:
         age = "yesterday"
     else:
         age = f"{days} days ago"
-    return f"Corpus refreshed {modified:%Y-%m-%d} ({age})", days >= STALE_AFTER_DAYS
+    return f"{label} {modified:%Y-%m-%d} ({age})", days >= STALE_AFTER_DAYS
 
 
 def default_data_path() -> Path:

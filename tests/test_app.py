@@ -8,8 +8,8 @@ thing to "clicking through the app" that stays hermetic in CI.
 from __future__ import annotations
 
 import json
-import os
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -281,12 +281,15 @@ def test_new_chat_button_resets_history(make_app) -> None:
 # --------------------------------------------------------------- corpus freshness
 
 
-def test_sidebar_reports_corpus_freshness(make_app) -> None:
+def test_sidebar_says_when_no_scrape_date_was_recorded(make_app) -> None:
+    """Without a sidecar the date is the file's own, and the caption says so."""
     app = make_app()
 
     captions = " ".join(caption.value for caption in app.caption)
 
-    assert "Corpus refreshed" in captions
+    assert "Corpus file dated" in captions
+    assert "No scrape date is recorded" in captions
+    assert "Corpus refreshed" not in captions
 
 
 def test_freshness_uses_the_recorded_scrape_date_not_the_checkout(
@@ -307,8 +310,8 @@ def test_freshness_uses_the_recorded_scrape_date_not_the_checkout(
 def test_an_old_corpus_is_flagged_as_stale(make_app, tmp_path: Path) -> None:
     data = tmp_path / "old.json"
     data.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
-    ancient = time.time() - 400 * 86_400
-    os.utime(data, (ancient, ancient))
+    ancient = datetime.fromtimestamp(time.time() - 400 * 86_400).date()
+    faq_core.corpus_date_path(data).write_text(f"{ancient}\n", encoding="utf-8")
 
     app = make_app(data_path=data)
     captions = " ".join(caption.value for caption in app.caption)

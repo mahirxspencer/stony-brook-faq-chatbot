@@ -199,3 +199,36 @@ def test_corpus_date_survives_a_hand_mangled_sidecar(tmp_path: Path) -> None:
     os.utime(data, (scraped, scraped))
 
     assert faq_core.corpus_date(data) == datetime.fromtimestamp(scraped)
+
+
+def test_an_unrecorded_date_is_not_reported_as_a_scrape(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    data = tmp_path / "faqs.json"
+    data.write_text("[]", encoding="utf-8")
+    copied = datetime(2026, 12, 13, 9, 0).timestamp()
+    os.utime(data, (copied, copied))
+
+    assert faq_core.recorded_corpus_date(data) is None
+    text, stale = faq_core.describe_freshness(
+        faq_core.corpus_date(data), now=datetime(2026, 12, 13, 10, 0), recorded=False
+    )
+
+    assert text.startswith("Corpus file dated")
+    assert "refreshed" not in text
+    assert stale is False
+
+
+def test_a_recorded_date_still_reads_as_a_refresh(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    data = tmp_path / "faqs.json"
+    data.write_text("[]", encoding="utf-8")
+    faq_core.corpus_date_path(data).write_text("2026-12-04\n", encoding="utf-8")
+
+    text, stale = faq_core.describe_freshness(
+        faq_core.corpus_date(data), now=datetime(2026, 12, 13, 10, 0)
+    )
+
+    assert text == "Corpus refreshed 2026-12-04 (9 days ago)"
+    assert stale is False

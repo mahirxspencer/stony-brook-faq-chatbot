@@ -463,6 +463,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Dry run: {len(merged)} entries ({added} new); {out_path} untouched.")
         return 0 if not failures else 1
 
+    # A failed page is a hole in the corpus. Merging only adds entries, so
+    # writing it is safe; --replace rebuilds the file from the pages it read,
+    # so writing that would delete the entries of every page that failed.
+    if failures and args.replace:
+        print(
+            f"{failures} page(s) failed; {out_path} left untouched rather than "
+            "replaced with a partial scrape. Fix or remove the page, then re-run.",
+            file=sys.stderr,
+        )
+        return 1
+
     out_path.write_text(
         json.dumps(merged, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -470,16 +481,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Wrote {len(merged)} entries to {out_path} ({added} new).")
 
     # Frozen next to the JSON so a fresh clone cannot pass a copied file off as
-    # freshly scraped; see faq_core.corpus_date. The date moves only on a clean
-    # run. A failed page is a hole in the corpus: with ``--replace`` it takes
-    # its entries with it, and a merge that lost a page is just as incomplete,
-    # so stamping today over either would claim a refresh that never covered
-    # the whole corpus. The old date stays, which understates freshness rather
-    # than overstating it.
+    # freshly scraped; see faq_core.corpus_date. Only a run that read every
+    # listed page may move the date: a partial merge writes entries it never
+    # covered the rest of the corpus for, so today's date would overstate it.
     if failures:
         print(
-            f"Corpus date unchanged: {failures} page(s) failed, so this was a partial "
-            "refresh. Fix or remove them in the source list, then re-run.",
+            f"{failures} page(s) failed; the corpus date stays as it was. "
+            "Fix or remove the page, then re-run to record a refresh.",
             file=sys.stderr,
         )
         return 1

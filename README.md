@@ -56,11 +56,13 @@ and a stale knowledge base is a wrong one that otherwise looks identical to a
 fresh one. That date comes from the `stony_brook_faqs.date` sidecar, not from the
 JSON's modification time: a container or a fresh clone rewrites mtimes, which would
 otherwise report every deploy as a refresh. `ingest.py` writes the sidecar only
-after a clean run, one where every page fetched and yielded entries. A partial run
-still writes the entries it got, but leaves the date alone, because `--replace`
-drops the entries of any page that failed and a lossy corpus must not describe
-itself as refreshed. A permanently dead URL therefore holds the date back until it
-is removed from `sources.txt`; that run says so on stderr and exits non-zero.
+after a clean run, one where every page fetched and yielded entries. `--replace`
+writes nothing at all when a page fails, because rebuilding around a hole would
+delete that page's entries. A merge run still writes what it got (it only adds),
+but leaves the date alone: a corpus that missed a page must not describe itself as
+refreshed. A dead URL therefore holds the date back until it is removed from
+`sources.txt`, and the run says so on stderr. When no sidecar exists at all, the
+caption says the date is the file's own rather than a scrape.
 
 On the narrow markdown escaping in the UI: scraped answers are untrusted text,
 so they are rendered escaped. That deliberately prevents injected links,
@@ -126,9 +128,10 @@ Learning) before it was caught; `tests/test_ingest_html.py` now covers both the
 duplicate-id and the heading-plus-panel shapes.
 
 A page that yields nothing is reported as `[warn]` and makes the command exit
-non-zero, so a silently broken scrape can't look like a small one. It also holds
-the corpus date back, the same as a page that would not fetch: only a run that
-covered every listed page is allowed to claim a refresh.
+non-zero, so a silently broken scrape can't look like a small one. It counts the
+same as a page that would not fetch: `--replace` skips the write entirely, a merge
+writes the entries but keeps the old corpus date. Only a run that covered every
+listed page is allowed to claim a refresh.
 
 ## Calibrate the confidence threshold
 

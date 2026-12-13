@@ -283,20 +283,21 @@ def test_a_run_that_scraped_nothing_does_not_stamp_a_fresh_date(
     )
 
 
-def test_a_partial_run_keeps_the_old_date_even_though_it_scraped(
+def _fetch_with_one_dead_page(url: str, timeout: float) -> str:
+    if "dead" in url:
+        raise OSError("404 Client Error")
+    return JSON_LD_PAGE
+
+
+def test_a_partial_replace_leaves_the_corpus_alone(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """``--replace`` drops a failed page's entries; that is not a refresh."""
+    """Rebuilding from the pages it read would delete the entries of the one it did not."""
     out = tmp_path / "out.json"
-    out.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    before = json.dumps(SAMPLE_FAQS) + "\n"
+    out.write_text(before, encoding="utf-8")
     faq_core.corpus_date_path(out).write_text("2026-01-05\n", encoding="utf-8")
-
-    def fetch(url: str, timeout: float) -> str:
-        if "dead" in url:
-            raise OSError("404 Client Error")
-        return JSON_LD_PAGE
-
-    monkeypatch.setattr(ingest, "fetch_page", fetch)
+    monkeypatch.setattr(ingest, "fetch_page", _fetch_with_one_dead_page)
 
     code = ingest.main(
         [
@@ -311,10 +312,29 @@ def test_a_partial_run_keeps_the_old_date_even_though_it_scraped(
     )
 
     assert code == 1
+    assert out.read_text(encoding="utf-8") == before
     assert faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip() == "2026-01-05"
-    assert "Corpus date unchanged" in capsys.readouterr().err
-    # The entries that did arrive are still written; only the claim moves.
-    assert json.loads(out.read_text(encoding="utf-8"))[0]["prompt"] == "How do I apply?"
+    assert "left untouched" in capsys.readouterr().err
+
+
+def test_a_partial_merge_writes_what_it_got_but_not_a_new_date(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Merging only adds entries, so it may write; the date still waits for a clean run."""
+    out = tmp_path / "out.json"
+    out.write_text(json.dumps(SAMPLE_FAQS), encoding="utf-8")
+    faq_core.corpus_date_path(out).write_text("2026-01-05\n", encoding="utf-8")
+    monkeypatch.setattr(ingest, "fetch_page", _fetch_with_one_dead_page)
+
+    code = ingest.main(
+        ["--url", "https://x.edu/dead", "--url", "https://x.edu/faq", "--out", str(out)]
+    )
+
+    assert code == 1
+    written = json.loads(out.read_text(encoding="utf-8"))
+    assert len(written) > len(SAMPLE_FAQS)
+    assert faq_core.corpus_date_path(out).read_text(encoding="utf-8").strip() == "2026-01-05"
+    assert "the corpus date stays" in capsys.readouterr().err
 
 
 def test_a_clean_run_advances_an_old_date(

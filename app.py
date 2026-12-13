@@ -190,6 +190,7 @@ try:
     # returned to newer code, and a field added to FaqDataset would then be
     # missing at runtime.
     refreshed = faq_core.corpus_date(data_path)
+    recorded = faq_core.recorded_corpus_date(data_path) is not None
 except (faq_core.FAQError, OSError) as error:
     st.error(str(error))
     st.stop()
@@ -197,8 +198,12 @@ except (faq_core.FAQError, OSError) as error:
 with st.sidebar:
     st.divider()
     st.caption(f"Knowledge base: {dataset.summary()}")
-    freshness, stale = faq_core.describe_freshness(refreshed)
+    freshness, stale = faq_core.describe_freshness(refreshed, recorded=recorded)
     st.caption(f"{freshness} — re-run `ingest.py` to refresh." if stale else freshness)
+    if not recorded:
+        st.caption(
+            "No scrape date is recorded for this file, so the date above is the file's own."
+        )
     if dataset.skipped:
         st.caption(
             "Some entries had no question or no answer and were skipped. "
